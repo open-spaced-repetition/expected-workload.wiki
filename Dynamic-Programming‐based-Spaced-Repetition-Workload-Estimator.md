@@ -28,7 +28,7 @@ where $$\theta$$ represents a set of parameters for the FSRS memory model. This 
 
 ### **1.3. State Transitions**
 
-When a memory item is reviewed after an interval $$ivl$$, its state transitions stochastically. The path of this transition depends on the user's feedback (rating).
+When a memory item is reviewed after an interval $$ivl$$, its state transitions stochastically. The path of this transition depends on the user's feedback (grade).
 
 1.  **Probability of Recall**: After an interval $$ivl$$, the probability of successful recall (i.e., retention) is given by a power forgetting curve function $$\mathcal{R}$$:
 
@@ -36,19 +36,19 @@ $$
 p(\text{recall}) = \mathcal{R}(s, ivl; \theta)
 $$
 
-2.  **Rating Probabilities**: The user's rating $$k \in \{1, 2, 3, 4\}$$ is a random variable.
-    -   Rating `1` (Again) corresponds to a failed recall. Its probability is:
-$$p(k=1 | s) = 1 - \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta)$$
-    -   Ratings `2, 3, 4` (Hard, Good, Easy) correspond to a successful recall. Their probability is the product of the recall probability and the conditional probability of giving a specific rating, given a successful recall, $$p(k|\text{recall})$$:
-$$p(k | s) = \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta) \cdot p(k|\text{recall}), \quad \text{for } k \in \{2, 3, 4\}$$
+2.  **Grade Probabilities**: The user's grade $$g \in \{1, 2, 3, 4\}$$ is a random variable.
+    -   Grade `1` (Again) corresponds to a failed recall. Its probability is:
+    $$p(g=1 | s) = 1 - \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta)$$
+    -   Grades `2, 3, 4` (Hard, Good, Easy) correspond to a successful recall. Their probability is the product of the recall probability and the conditional probability of giving a specific grade, given a successful recall, $$p(g|\text{recall})$$:
+    $$p(g | s) = \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta) \cdot p(g|\text{recall}), \quad \text{for } g \in \{2, 3, 4\}$$
 
-3.  **Memory State Update**: After a review, the new stability $$s'$$ and difficulty $$d'$$ depend on the current $$s, d$$ and the user's rating $$k$$. This is defined by the state transition functions:
-    - $$s' = f_S(s, d, k; \theta)$$
-    - $$d' = f_D(d, k; \theta)$$
+3.  **Memory State Update**: After a review, the new stability $$s'$$ and difficulty $$d'$$ depend on the current $$s, d$$ and the user's grade $$g$$. This is defined by the state transition functions:
+    - $$s' = f_S(s, d, g; \theta)$$
+    - $$d' = f_D(d, g; \theta)$$
 
 ### **1.4. Cost Function**
 
-Each review incurs a certain cost (workload), which depends on the user's rating $$k$$. We define an immediate cost function $$c(k)$$.
+Each review incurs a certain cost (workload), which depends on the user's grade $$g$$. We define an immediate cost function $$c(g)$$.
 
 ## **2. Dynamic Programming Solution**
 
@@ -60,18 +60,18 @@ We define a value function $$C(s, d, t)$$, which represents the **future expecte
 
 ### **2.2. Bellman Equation**
 
-According to our fixed policy, when in state $$(s, d)$$, we schedule a review after an interval of $$ivl = f_{ivl}(s, R; \theta)$$. This review will occur at time $$t+ivl$$. The value function $$C(s, d, t)$$ can therefore be calculated by taking the expectation over all possible review outcomes (i.e., ratings $$k$$).
+According to our fixed policy, when in state $$(s, d)$$, we schedule a review after an interval of $$ivl = f_{ivl}(s, R; \theta)$$. This review will occur at time $$t+ivl$$. The value function $$C(s, d, t)$$ can therefore be calculated by taking the expectation over all possible review outcomes (i.e., grades $$g$$).
 
 This forms the Bellman equation for our algorithm:
 
 $$
-C(s, d, t) = \mathbb{E}_{k} \left[ c(k) + C(s'_k, d'_k, t + ivl) \right]
+C(s, d, t) = \mathbb{E}_{g} \left[ c(g) + C(s'_g, d'_g, t + ivl) \right]
 $$
 
 Expanding the expectation, we get:
 
 $$
-C(s, d, t) = \sum_{k=1}^{4} p(k|s) \cdot \left( c(k) + C(f_S(s,d,k;\theta), f_D(d,k;\theta), t + f_{ivl}(s,R;\theta)) \right)
+C(s, d, t) = \sum_{g=1}^{4} p(g|s) \cdot \left( c(g) + C(f_S(s,d,g;\theta), f_D(d,g;\theta), t + f_{ivl}(s,R;\theta)) \right)
 $$
 
 ### **2.3. Boundary Conditions**
@@ -90,21 +90,21 @@ The algorithm iterates backward in time, starting from $$t = T_{max}-1$$ down to
 
 The DP process described above calculates the future expected cost for an **existing** memory item. To find the total expected cost for learning a **new card**, we must account for the initial learning event plus the subsequent future expected cost.
 
-The initial state of a new card, $$(s_{init}, d_{init})$$, depends on the rating given during its first-ever review, $$k_{init}$$. This initial rating has a probability distribution $$p_{init}(k_{init})$$.
+The initial state of a new card, $$(s_{init}, d_{init})$$, depends on the grade given during its first-ever review, $$g_{init}$$. This initial grade has a probability distribution $$p_{init}(g_{init})$$.
 
-Therefore, the total expected cost for a new card, $$\mathcal{C}_{total}$$, is the expectation over all possible initial ratings:
+Therefore, the total expected cost for a new card, $$\mathcal{C}_{total}$$, is the expectation over all possible initial grades:
 
 $$
-\mathcal{C}_ {total} = \mathbb{E}_ {k_{init}} \left[ c_{init}(k_{init}) + C(s_{init}(k_{init}), d_{init}(k_{init}), t=0) \right]
+\mathcal{C}_ {total} = \mathbb{E}_ {g_{init}} \left[ c_{init}(g_{init}) + C(s_{init}(g_{init}), d_{init}(g_{init}), t=0) \right]
 $$
 
 This expands to:
 
 $$
-\mathcal{C}_ {total} = \sum_ {k_{init}=1}^{4} p_{init}(k_{init}) \cdot \left( c_{init}(k_{init}) + C(f_{S, init}(k_{init};\theta), f_{D, init}(k_{init};\theta), 0) \right)
+\mathcal{C}_ {total} = \sum_ {g_{init}=1}^{4} p_{init}(g_{init}) \cdot \left( c_{init}(g_{init}) + C(f_{S, init}(g_{init};\theta), f_{D, init}(g_{init};\theta), 0) \right)
 $$
 
-where $$c_{init}(k_{init})$$ is the cost of the initial learning event, and $$f_{S, init}$$ and $$f_{D, init}$$ are functions that determine the initial stability and difficulty from the initial rating.
+where $$c_{init}(g_{init})$$ is the cost of the initial learning event, and $$f_{S, init}$$ and $$f_{D, init}$$ are functions that determine the initial stability and difficulty from the initial grade.
 
 This value, $$\mathcal{C}_{total}$$, is the final expected workload output by the algorithm.
 
@@ -154,15 +154,15 @@ The objective is to compute the total expected cost, $$\mathcal{C}_{future}$$, o
 
 The calculation is contingent upon the single, upcoming review event scheduled in $$\Delta t_{future}$$ days. If this event falls outside the target period ($$\Delta t_{future} > t$$), no cost is incurred.
 
-If the event occurs within the period, the expected cost is the sum of the immediate review cost and the subsequent future cost, averaged over all possible outcomes (ratings `k`). This is expressed as:
+If the event occurs within the period, the expected cost is the sum of the immediate review cost and the subsequent future cost, averaged over all possible outcomes (grades `g`). This is expressed as:
 
 $$
-\mathcal{C}_ {future} = \mathbf{1}_ {\\{\Delta t_{future} \le t\\}} \cdot \sum_{k=1}^{4} p(k|S, ivl) \cdot \left[ c(k) + V(s'_ k, d'_ k, t - \Delta t_{future}) \right]
+\mathcal{C}_ {future} = \mathbf{1}_ {\\{\Delta t_{future} \le t\\}} \cdot \sum_{g=1}^{4} p(g|S, ivl) \cdot \left[ c(g) + V(s'_ g, d'_ g, t - \Delta t_{future}) \right]
 $$
 
 where the terms are defined as:
 -   $$\mathbf{1}_{\\{\cdot\\}}$$ is the indicator function.
 -   $$ivl = \Delta t_{past} + \Delta t_{future}$$ is the total interval governing the upcoming review.
--   $$p(k|S, ivl)$$ is the probability of receiving rating `k`, calculated as per Section 1.3 using the total interval $$ivl$$.
--   $$s'_k, d'_k$$ are the new stability and difficulty after a review with rating `k`.
+-   $$p(g|S, ivl)$$ is the probability of receiving grade `g`, calculated as per Section 1.3 using the total interval $$ivl$$.
+-   $$s'_g, d'_g$$ are the new stability and difficulty after a review with grade `g`.
 -   $$V(s, d, k)$$ is the duration-dependent cost function defined in Section 4. The boundary condition $$V(s, d, k \le 0) = 0$$ applies.
