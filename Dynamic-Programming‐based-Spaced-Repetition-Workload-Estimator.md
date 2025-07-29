@@ -107,3 +107,53 @@ $$
 where $$c_{init}(k_{init})$$ is the cost of the initial learning event, and $$f_{S, init}$$ and $$f_{D, init}$$ are functions that determine the initial stability and difficulty from the initial rating.
 
 This value, $$\mathcal{C}_{total}$$, is the final expected workload output by the algorithm.
+
+## **4. Calculation of Cost for a Specific Duration**
+
+The value function $$C(s, d, t)$$ derived from the backward induction possesses a precise interpretation essential for further analysis. This allows for the exact calculation of expected costs over learning processes of arbitrary durations.
+
+### **4.1. The Interpretation of the Value Function**
+
+The value function $$C(s, d, t)$$ represents the total expected cost for a learning process initiated from state $$(s, d)$$ that runs for a total duration of $$(T_{max} - t)$$ days. The index `t` thus corresponds to the start time of a process relative to the end of the horizon, $$T_{max}$$. A smaller index `t` corresponds to a longer process duration, with $$C(s, d, 0)$$ representing the cost over the full horizon.
+
+### **4.2. The Duration-Dependent Cost Function**
+
+For clarity and practical application, it is useful to define a cost function explicitly in terms of the process duration. Let $$V(s, d, k)$$ be the total expected cost of a learning process for a card starting in state $$(s, d)$$ and continuing for a duration of exactly $$k$$ days.
+
+This function $$V$$ is directly related to the computed value function $$C$$ through a change of variable. The cost of a k-day process is equivalent to the cost of a process starting at time $$t = T_{max} - k$$ and running to completion. Therefore:
+
+$$
+V(s, d, k) = C(s, d, T_{max} - k)
+$$
+
+This equation provides the formal transformation from the algorithm's backward-indexed value function to a more intuitive forward-duration cost function.
+
+### **4.3. Applications of the Duration-Dependent Cost Function**
+
+#### **4.3.1. Total Cost for a Given Duration**
+
+To determine the total expected cost for a process of an arbitrary duration `k` (where $$k \le T_{max}$$), one can directly apply the transformation formula. The cost is obtained by a lookup in the pre-computed $$C$$ matrix:
+
+$$
+\text{Total Cost for k days} = V(s, d, k) = C(s, d, T_{max} - k)
+$$
+
+#### **4.3.2. Marginal Cost of the k-th Day**
+
+Furthermore, it is possible to determine the expected cost incurred on a specific day of the process. The marginal cost of the `k`-th day is defined as the difference between the total cost of a `k`-day process and the total cost of a `(k-1)`-day process.
+
+$$
+\text{Marginal Cost of Day k} = V(s, d, k) - V(s, d, k-1)
+$$
+
+By substituting the transformation formula, we can express this marginal cost in terms of the original value function $$C$$:
+
+$$
+\text{Marginal Cost of Day k} = C(s, d, T_{max} - k) - C(s, d, T_{max} - (k-1))
+$$
+
+$$
+= C(s, d, T_{max} - k) - C(s, d, T_{max} - k + 1)
+$$
+
+This demonstrates that the marginal cost for any day of a learning process can be calculated exactly and efficiently by differencing two adjacent values from the pre-computed value function matrix.
