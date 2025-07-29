@@ -137,3 +137,32 @@ $$
 $$
 
 This allows the expected cost for any interval to be calculated with two lookups from the pre-computed value function, after converting the duration `k` back to the time index `t`.
+
+## **5. Application: Cost for a Card Between Reviews**
+
+This section extends the analysis to a card that is currently between two review events (i.e., "in-flight").
+
+### **5.1. Problem Definition**
+
+We consider a card with a known state $$(S, D)$$ and review schedule defined by:
+-   $$\Delta t_{past}$$: Time elapsed since the last review.
+-   $$\Delta t_{future}$$: Time remaining until the next scheduled review.
+
+The objective is to compute the total expected cost, $$\mathcal{C}_{future}$$, over a future period of `t` days.
+
+### **5.2. Calculation**
+
+The calculation is contingent upon the single, upcoming review event scheduled in $$\Delta t_{future}$$ days. If this event falls outside the target period ($$\Delta t_{future} > t$$), no cost is incurred.
+
+If the event occurs within the period, the expected cost is the sum of the immediate review cost and the subsequent future cost, averaged over all possible outcomes (ratings `k`). This is expressed as:
+
+$$
+\mathcal{C}_ {future} = \mathbf{1}_ {\\{\Delta t_{future} \le t\\}} \cdot \sum_{k=1}^{4} p(k|S, ivl) \cdot \left[ c(k) + V(s'_ k, d'_ k, t - \Delta t_{future}) \right]
+$$
+
+where the terms are defined as:
+-   $$\mathbf{1}_{\\{\cdot\\}}$$ is the indicator function.
+-   $$ivl = \Delta t_{past} + \Delta t_{future}$$ is the total interval governing the upcoming review.
+-   $$p(k|S, ivl)$$ is the probability of receiving rating `k`, calculated as per Section 1.3 using the total interval $$ivl$$.
+-   $$s'_k, d'_k$$ are the new stability and difficulty after a review with rating `k`.
+-   $$V(s, d, k)$$ is the duration-dependent cost function defined in Section 4. The boundary condition $$V(s, d, k \le 0) = 0$$ applies.
