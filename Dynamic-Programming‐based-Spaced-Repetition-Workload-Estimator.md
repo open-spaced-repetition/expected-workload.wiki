@@ -108,82 +108,32 @@ where $$c_{init}(k_{init})$$ is the cost of the initial learning event, and $$f_
 
 This value, $$\mathcal{C}_{total}$$, is the final expected workload output by the algorithm.
 
-## **4. Calculation of Cost for a Specific Duration**
+## **4. Analysis of Cost over Time**
 
-The value function $$C(s, d, t)$$ derived from the backward induction possesses a precise interpretation essential for further analysis. This allows for the exact calculation of expected costs over learning processes of arbitrary durations.
+The value function $$C(s, d, t)$$ can be used to determine the expected cost for learning processes of specific durations and over specific intervals.
 
-### **4.1. The Interpretation of the Value Function**
+### **4.1. Duration-Dependent Cost Function**
 
-The value function $$C(s, d, t)$$ represents the total expected cost for a learning process initiated from state $$(s, d)$$ that runs for a total duration of $$(T_{max} - t)$$ days. The index `t` thus corresponds to the start time of a process relative to the end of the horizon, $$T_{max}$$. A smaller index `t` corresponds to a longer process duration, with $$C(s, d, 0)$$ representing the cost over the full horizon.
+The value function $$C(s, d, t)$$ represents the cost of a process with a remaining duration of $$(T_{max} - t)$$ days. For practical analysis, we define a duration-dependent cost function, $$V(s, d, k)$$, which is the total expected cost for a process starting in state $$(s, d)$$ and continuing for a duration of exactly $$k$$ days.
 
-### **4.2. The Duration-Dependent Cost Function**
-
-For clarity and practical application, it is useful to define a cost function explicitly in terms of the process duration. Let $$V(s, d, k)$$ be the total expected cost of a learning process for a card starting in state $$(s, d)$$ and continuing for a duration of exactly $$k$$ days.
-
-This function $$V$$ is directly related to the computed value function $$C$$ through a change of variable. The cost of a k-day process is equivalent to the cost of a process starting at time $$t = T_{max} - k$$ and running to completion. Therefore:
+This function $$V$$ is related to $$C$$ by a change of variable:
 
 $$
 V(s, d, k) = C(s, d, T_{max} - k)
 $$
 
-This equation provides the formal transformation from the algorithm's backward-indexed value function to a more intuitive forward-duration cost function.
+### **4.2. Marginal and Interval Cost**
 
-### **4.3. Applications of the Duration-Dependent Cost Function**
-
-#### **4.3.1. Total Cost for a Given Duration**
-
-To determine the total expected cost for a process of an arbitrary duration `k` (where $$k \le T_{max}$$), one can directly apply the transformation formula. The cost is obtained by a lookup in the pre-computed $$C$$ matrix:
+Using the function $$V$$, the expected cost incurred on a specific day `k` of a learning process (the marginal cost) is the difference between the cost of a k-day and a (k-1)-day process:
 
 $$
-\text{Total Cost for k days} = V(s, d, k) = C(s, d, T_{max} - k)
+\text{Cost of Day k} = V(s, d, k) - V(s, d, k-1)
 $$
 
-#### **4.3.2. Marginal Cost of the k-th Day**
-
-Furthermore, it is possible to determine the expected cost incurred on a specific day of the process. The marginal cost of the `k`-th day is defined as the difference between the total cost of a `k`-day process and the total cost of a `(k-1)`-day process.
+The cumulative cost over an arbitrary interval $$[t_a, t_b]$$ (inclusive, where $$1 \le t_a \le t_b$$) is the sum of the marginal costs for each day in that period. This sum telescopes to a simple expression:
 
 $$
-\text{Marginal Cost of Day k} = V(s, d, k) - V(s, d, k-1)
+\mathcal{C}_ {interval}(s, d, [t_a, t_b]) = \sum_{k=t_a}^{t_b} [V(s, d, k) - V(s, d, k-1)] = V(s, d, t_b) - V(s, d, t_a-1)
 $$
 
-By substituting the transformation formula, we can express this marginal cost in terms of the original value function $$C$$:
-
-$$
-\text{Marginal Cost of Day k} = C(s, d, T_{max} - k) - C(s, d, T_{max} - (k-1))
-$$
-
-$$
-= C(s, d, T_{max} - k) - C(s, d, T_{max} - k + 1)
-$$
-
-This demonstrates that the marginal cost for any day of a learning process can be calculated exactly and efficiently by differencing two adjacent values from the pre-computed value function matrix.
-
-#### **4.3.3. Cost over a Specific Interval**
-
-The formalism can be extended to compute the expected cost over any arbitrary interval $$[t_a, t_b]$$ (inclusive, where $$1 \le t_a \le t_b \le T_{max}$$) within a learning process. The cost over this interval is the sum of the marginal costs for each day within it.
-
-$$
-\text{Cost over Interval } [t_a, t_b] = \sum_{k=t_a}^{t_b} (\text{Marginal Cost of Day k})
-$$
-
-Substituting the expression for marginal cost yields a telescoping sum:
-
-$$
-\sum_{k=t_a}^{t_b} [V(s, d, k) - V(s, d, k-1)]
-$$
-
-$$
-= [V(s, d, t_a) - V(s, d, t_a-1)] + [V(s, d, t_a+1) - V(s, d, t_a)] + \dots + [V(s, d, t_b) - V(s, d, t_b-1)]
-$$
-
-The intermediate terms cancel, simplifying the expression to:
-
-$$
-\text{Cost over Interval } [t_a, t_b] = V(s, d, t_b) - V(s, d, t_a-1)
-$$
-
-This elegant result shows that the expected cost over any interval is the difference between the total costs of two processes with durations corresponding to the interval's end and start points. In terms of the original value function $$C$$, the formula is:
-
-$$
-\text{Cost over Interval } [t_a, t_b] = C(s, d, T_{max} - t_b) - C(s, d, T_{max} - (t_a-1))
-$$
+This allows the expected cost for any interval to be calculated with two lookups from the pre-computed value function, after converting the duration `k` back to the time index `t`.
