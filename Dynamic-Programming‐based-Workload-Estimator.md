@@ -1,0 +1,109 @@
+This document describes the algorithm used to estimate the total workload required to maintain a specific desired retention rate over a given learning period. The core of this algorithm is a dynamic programming (DP) approach based on the Markov Decision Process (MDP) framework.
+
+## **1. Problem Formulation**
+
+Our goal is to calculate the expected total cost (i.e., workload) of learning a new card and reviewing it over a finite time horizon. This problem is modeled as a finite-horizon stochastic dynamic programming problem.
+
+### **1.1. State Space**
+
+The state of a memory item (e.g., a flashcard) at any given time is defined by its memory properties and the current time.
+
+-   **Stability ($$S$$)**: Represents how stable a memory is. A higher $$S$$ means the memory will last longer. $$S \in [S_{min}, S_{max}]$$.
+-   **Difficulty ($$D$$)**: Represents the intrinsic difficulty of the memory item. $$D \in [D_{min}, D_{max}]$$.
+-   **Time ($$t$$)**: Represents the time in days since the start of learning. $$t \in \{0, 1, ..., T_{max}\}$$, where $$T_{max}$$ is the total learning span.
+
+Therefore, the state of the system at any moment can be represented by the tuple $$(s, d, t)$$.
+
+### **1.2. Policy**
+
+The algorithm evaluates a fixed review policy. This policy determines the next review interval based on a predefined **Desired Retention ($$R$$)**.
+
+For a card with stability $$s$$, the next review interval, $$ivl$$, is determined by a function:
+
+$$
+ivl = f_{ivl}(s, R; \theta)
+$$
+
+where $$\theta$$ represents a set of parameters for the FSRS memory model. This interval $$ivl$$ is chosen such that the probability of successfully recalling the item at the time of review is approximately $$R$$.
+
+### **1.3. State Transitions**
+
+When a memory item is reviewed after an interval $$ivl$$, its state transitions stochastically. The path of this transition depends on the user's feedback (rating).
+
+1.  **Probability of Recall**: After an interval $$ivl$$, the probability of successful recall (i.e., retention) is given by a power forgetting curve function $$\mathcal{R}$$:
+
+$$
+p(\text{recall}) = \mathcal{R}(s, ivl; \theta)
+$$
+
+2.  **Rating Probabilities**: The user's rating $$k \in \{1, 2, 3, 4\}$$ is a random variable.
+    -   Rating `1` (Again) corresponds to a failed recall. Its probability is:
+$$p(k=1 | s) = 1 - \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta)$$
+    -   Ratings `2, 3, 4` (Hard, Good, Easy) correspond to a successful recall. Their probability is the product of the recall probability and the conditional probability of giving a specific rating, given a successful recall, $$p(k|\text{recall})$$:
+$$p(k | s) = \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta) \cdot p(k|\text{recall}), \quad \text{for } k \in \{2, 3, 4\}$$
+
+3.  **Memory State Update**: After a review, the new stability $$s'$$ and difficulty $$d'$$ depend on the current $$s, d$$ and the user's rating $$k$$. This is defined by the state transition functions:
+    - $$s' = f_S(s, d, k; \theta)$$
+    - $$d' = f_D(d, k; \theta)$$
+
+### **1.4. Cost Function**
+
+Each review incurs a certain cost (workload), which depends on the user's rating $$k$$. We define an immediate cost function $$c(k)$$.
+
+## **2. Dynamic Programming Solution**
+
+We use **Backward Induction** to solve for the expected total cost.
+
+### **2.1. Value Function (Cost-to-Go Function)**
+
+We define a value function $$C(s, d, t)$$, which represents the **future expected total cost** from time $$t$$ until the end of the learning period ($$T_{max}$$), for a memory item in state $$(s, d)$$.
+
+### **2.2. Bellman Equation**
+
+According to our fixed policy, when in state $$(s, d)$$, we schedule a review after an interval of $$ivl = f_{ivl}(s, R; \theta)$$. This review will occur at time $$t+ivl$$. The value function $$C(s, d, t)$$ can therefore be calculated by taking the expectation over all possible review outcomes (i.e., ratings $$k$$).
+
+This forms the Bellman equation for our algorithm:
+
+$$
+C(s, d, t) = \mathbb{E}_{k} \left[ c(k) + C(s'_k, d'_k, t + ivl) \right]
+$$
+
+Expanding the expectation, we get:
+
+$$
+C(s, d, t) = \sum_{k=1}^{4} p(k|s) \cdot \left( c(k) + C(f_S(s,d,k;\theta), f_D(d,k;\theta), t + f_{ivl}(s,R;\theta)) \right)
+$$
+
+### **2.3. Boundary Conditions**
+
+The boundary condition for the algorithm is defined for times beyond the horizon. Any review scheduled to occur at or after $$T_{max}$$ has a future cost of zero.
+
+$$
+C(s, d, t) = 0, \quad \forall s, d, \text{ if } t \ge T_{max}
+$$
+
+### **2.4. Solution Process**
+
+The algorithm iterates backward in time, starting from $$t = T_{max}-1$$ down to $$t=0$$. At each time step $$t$$, it iterates through all possible states $$(s, d)$$ and computes $$C(s, d, t)$$ using the future values $$C(\cdot, \cdot, t')$$ (where $$t' > t$$) that have already been computed.
+
+## **3. Initial Cost Calculation**
+
+The DP process described above calculates the future expected cost for an **existing** memory item. To find the total expected cost for learning a **new card**, we must account for the initial learning event plus the subsequent future expected cost.
+
+The initial state of a new card, $$(s_{init}, d_{init})$$, depends on the rating given during its first-ever review, $$k_{init}$$. This initial rating has a probability distribution $$p_{init}(k_{init})$$.
+
+Therefore, the total expected cost for a new card, $$\mathcal{C}_{total}$$, is the expectation over all possible initial ratings:
+
+$$
+\mathcal{C}_{total} = \mathbb{E}_{k_{init}} \left[ c_{init}(k_{init}) + C(s_{init}(k_{init}), d_{init}(k_{init}), t=0) \right]
+$$
+
+This expands to:
+
+$$
+\mathcal{C}_{total} = \sum_{k_{init}=1}^{4} p_{init}(k_{init}) \cdot \left( c_{init}(k_{init}) + C(f_{S, init}(k_{init};\theta), f_{D, init}(k_{init};\theta), 0) \right)
+$$
+
+where $$c_{init}(k_{init})$$ is the cost of the initial learning event, and $$f_{S, init}$$ and $$f_{D, init}$$ are functions that determine the initial stability and difficulty from the initial rating.
+
+This value, $$\mathcal{C}_{total}$$, is the final expected workload output by the algorithm.
