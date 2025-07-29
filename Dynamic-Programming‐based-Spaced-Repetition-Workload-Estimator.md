@@ -157,3 +157,33 @@ $$
 $$
 
 This demonstrates that the marginal cost for any day of a learning process can be calculated exactly and efficiently by differencing two adjacent values from the pre-computed value function matrix.
+
+#### **4.3.3. Cost over a Specific Interval**
+
+The formalism can be extended to compute the expected cost over any arbitrary interval $$[t_a, t_b]$$ (inclusive, where $$1 \le t_a \le t_b \le T_{max}$$) within a learning process. The cost over this interval is the sum of the marginal costs for each day within it.
+
+$$
+\text{Cost over Interval } [t_a, t_b] = \sum_{k=t_a}^{t_b} (\text{Marginal Cost of Day k})
+$$
+
+Substituting the expression for marginal cost yields a telescoping sum:
+
+$$
+\sum_{k=t_a}^{t_b} [V(s, d, k) - V(s, d, k-1)]
+$$
+
+$$
+= [V(s, d, t_a) - V(s, d, t_a-1)] + [V(s, d, t_a+1) - V(s, d, t_a)] + \dots + [V(s, d, t_b) - V(s, d, t_b-1)]
+$$
+
+The intermediate terms cancel, simplifying the expression to:
+
+$$
+\text{Cost over Interval } [t_a, t_b] = V(s, d, t_b) - V(s, d, t_a-1)
+$$
+
+This elegant result shows that the expected cost over any interval is the difference between the total costs of two processes with durations corresponding to the interval's end and start points. In terms of the original value function $$C$$, the formula is:
+
+$$
+\text{Cost over Interval } [t_a, t_b] = C(s, d, T_{max} - t_b) - C(s, d, T_{max} - (t_a-1))
+$$
