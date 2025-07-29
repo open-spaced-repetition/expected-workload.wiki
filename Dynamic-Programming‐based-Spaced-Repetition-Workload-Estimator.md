@@ -30,20 +30,20 @@ where $$\theta$$ represents a set of parameters for the FSRS memory model. This 
 
 When a memory item is reviewed after an interval $$ivl$$, its state transitions stochastically. The path of this transition depends on the user's feedback (grade).
 
-1.  **Probability of Recall**: After an interval $$ivl$$, the probability of successful recall (i.e., retention) is given by a power forgetting curve function $$\mathcal{R}$$:
+1.  **Retrievability**: After an interval $$ivl$$, the probability of successful recall, or retrievability $$r$$, is given by a power forgetting curve function $$\mathcal{R}$$:
 
 $$
-p(\text{recall}) = \mathcal{R}(s, ivl; \theta)
+r = \mathcal{R}(s, ivl; \theta)
 $$
 
-2.  **Grade Probabilities**: The user's grade $$g \in \{1, 2, 3, 4\}$$ is a random variable.
-    -   Grade `1` (Again) corresponds to a failed recall. Its probability is:
-    $$p(g=1 | s) = 1 - \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta)$$
-    -   Grades `2, 3, 4` (Hard, Good, Easy) correspond to a successful recall. Their probability is the product of the recall probability and the conditional probability of giving a specific grade, given a successful recall, $$p(g|\text{recall})$$:
-    $$p(g | s) = \mathcal{R}(s, f_{ivl}(s, R; \theta); \theta) \cdot p(g|\text{recall}), \quad \text{for } g \in \{2, 3, 4\}$$
+2.  **Grade Probabilities**: The user's grade $$g \in \{1, 2, 3, 4\}$$ is a random variable whose probability depends on the retrievability $$r$$.
+    -   Grade `1` (Again) corresponds to a failed recall:
+    $$p(g=1 | s) = 1 - r$$
+    -   Grades `2, 3, 4` (Hard, Good, Easy) correspond to a successful recall. Their probability is the product of the retrievability and the conditional probability of giving a specific grade, given a successful recall, $$p(g|\text{recall})$$:
+    $$p(g | s) = r \cdot p(g|\text{recall}), \quad \text{for } g \in \{2, 3, 4\}$$
 
-3.  **Memory State Update**: After a review, the new stability $$s'$$ and difficulty $$d'$$ depend on the current $$s, d$$ and the user's grade $$g$$. This is defined by the state transition functions:
-    - $$s' = f_S(s, d, g; \theta)$$
+3.  **Memory State Update**: After a review, the new stability $$s'$$ and difficulty $$d'$$ depend on the current $$s, d$$, the user's grade $$g$$, and the retrievability $$r$$ at the moment of review. This is defined by the state transition functions:
+    - $$s' = f_S(s, d, r, g; \theta)$$
     - $$d' = f_D(d, g; \theta)$$
 
 ### **1.4. Cost Function**
@@ -71,7 +71,7 @@ $$
 Expanding the expectation, we get:
 
 $$
-C(s, d, t) = \sum_{g=1}^{4} p(g|s) \cdot \left( c(g) + C(f_S(s,d,g;\theta), f_D(d,g;\theta), t + f_{ivl}(s,R;\theta)) \right)
+C(s, d, t) = \sum_{g=1}^{4} p(g|s) \cdot \left( c(g) + C(f_S(s,d,r,g;\theta), f_D(d,g;\theta), t + f_{ivl}(s,R;\theta)) \right)
 $$
 
 ### **2.3. Boundary Conditions**
