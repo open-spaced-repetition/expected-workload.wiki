@@ -95,13 +95,13 @@ The initial state of a new card, $$(s_{init}, d_{init})$$, depends on the rating
 Therefore, the total expected cost for a new card, $$\mathcal{C}_{total}$$, is the expectation over all possible initial ratings:
 
 $$
-\mathcal{C}_{total} = \mathbb{E}_{k_{init}} \left[ c_{init}(k_{init}) + C(s_{init}(k_{init}), d_{init}(k_{init}), t=0) \right]
+\mathcal{C}_ {total} = \mathbb{E}_ {k_{init}} \left[ c_{init}(k_{init}) + C(s_{init}(k_{init}), d_{init}(k_{init}), t=0) \right]
 $$
 
 This expands to:
 
 $$
-\mathcal{C}_{total} = \sum_{k_{init}=1}^{4} p_{init}(k_{init}) \cdot \left( c_{init}(k_{init}) + C(f_{S, init}(k_{init};\theta), f_{D, init}(k_{init};\theta), 0) \right)
+\mathcal{C}_ {total} = \sum_ {k_{init}=1}^{4} p_{init}(k_{init}) \cdot \left( c_{init}(k_{init}) + C(f_{S, init}(k_{init};\theta), f_{D, init}(k_{init};\theta), 0) \right)
 $$
 
 where $$c_{init}(k_{init})$$ is the cost of the initial learning event, and $$f_{S, init}$$ and $$f_{D, init}$$ are functions that determine the initial stability and difficulty from the initial rating.
