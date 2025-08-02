@@ -157,7 +157,7 @@ The calculation is contingent upon the single, upcoming review event scheduled i
 If the event occurs within the period, the expected cost is the sum of the immediate review cost and the subsequent future cost, averaged over all possible outcomes (grades `g`). This is expressed as:
 
 $$
-\mathcal{C}_ {future} = \mathbf{1}_ {\\{\Delta t_{future} \le t\\}} \cdot \sum_{g=1}^{4} p(g|S, ivl) \cdot \left[ c(g) + V(s'_ g, d'_ g, t - \Delta t_{future}) \right]
+\mathcal{C}_ {future} = \mathbf{1}_ {\\{\Delta t_{future} \le t\\}} \cdot \sum_{g=1}^{4} p(g|S, ivl) \cdot \left[ c(g) + V(s'_ g, d'_ g, t - \Delta t_{future} - ivl'_k) \right]
 $$
 
 where the terms are defined as:
@@ -165,4 +165,5 @@ where the terms are defined as:
 -   $$ivl = \Delta t_{past} + \Delta t_{future}$$ is the total interval governing the upcoming review.
 -   $$p(g|S, ivl)$$ is the probability of receiving grade `g`, calculated as per Section 1.3 using the total interval $$ivl$$.
 -   $$s'_g, d'_g$$ are the new stability and difficulty after a review with grade `g`.
+-   $$ivl'_ k = f_{ivl}(s'_ k, R; \theta)$$ is the new interval calculated from the new state $$(s'_k, d'_k)$$.
 -   $$V(s, d, k)$$ is the duration-dependent cost function defined in Section 4. The boundary condition $$V(s, d, k \le 0) = 0$$ applies.
