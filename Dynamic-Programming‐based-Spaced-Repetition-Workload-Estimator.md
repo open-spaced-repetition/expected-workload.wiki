@@ -16,15 +16,15 @@ Therefore, the state of the system at any moment can be represented by the tuple
 
 ### **1.2. Policy**
 
-The algorithm evaluates a fixed review policy. This policy determines the next review interval based on a predefined **Desired Retention ($$R$$)**.
+The algorithm evaluates a fixed review policy. This policy determines the next review interval based on a predefined **Desired Retention ($$DR$$)**.
 
 For a card with stability $$s$$, the next review interval, $$ivl$$, is determined by a function:
 
 $$
-ivl = f_{ivl}(s, R; \theta)
+ivl = f_{ivl}(s, DR; \theta)
 $$
 
-where $$\theta$$ represents a set of parameters for the FSRS memory model. This interval $$ivl$$ is chosen such that the probability of successfully recalling the item at the time of review is approximately $$R$$.
+where $$\theta$$ represents a set of parameters for the FSRS memory model. This interval $$ivl$$ is chosen such that the probability of successfully recalling the item at the time of review is approximately $$DR$$.
 
 ### **1.3. State Transitions**
 
@@ -60,7 +60,7 @@ We define a value function $$C(s, d, t)$$, which represents the **future expecte
 
 ### **2.2. Bellman Equation**
 
-According to our fixed policy, when in state $$(s, d)$$, we schedule a review after an interval of $$ivl = f_{ivl}(s, R; \theta)$$. This review will occur at time $$t+ivl$$. The value function $$C(s, d, t)$$ can therefore be calculated by taking the expectation over all possible review outcomes (i.e., grades $$g$$).
+According to our fixed policy, when in state $$(s, d)$$, we schedule a review after an interval of $$ivl = f_{ivl}(s, DR; \theta)$$. This review will occur at time $$t+ivl$$. The value function $$C(s, d, t)$$ can therefore be calculated by taking the expectation over all possible review outcomes (i.e., grades $$g$$).
 
 This forms the Bellman equation for our algorithm:
 
@@ -165,5 +165,5 @@ where the terms are defined as:
 -   $$ivl = \Delta t_{past} + \Delta t_{future}$$ is the total interval governing the upcoming review.
 -   $$p(g|S, ivl)$$ is the probability of receiving grade `g`, calculated as per Section 1.3 using the total interval $$ivl$$.
 -   $$s'_g, d'_g$$ are the new stability and difficulty after a review with grade `g`.
--   $$ivl'_ k = f_{ivl}(s'_ k, R; \theta)$$ is the new interval calculated from the new state $$(s'_k, d'_k)$$.
+-   $$ivl'_ k = f_{ivl}(s'_ k, DR; \theta)$$ is the new interval calculated from the new state $$(s'_k, d'_k)$$.
 -   $$V(s, d, k)$$ is the duration-dependent cost function defined in Section 4. The boundary condition $$V(s, d, k \le 0) = 0$$ applies.
